@@ -1,5 +1,7 @@
 # HANDOFF — TRIDENT-APP
 
+> Archive de septembre. Pour reprendre le développement, lire [HANDOFF_6_3.md](HANDOFF_6_3.md) et [l'audit du 13 décembre 2026](AUDIT_2026-12-13.md). Le travail local Oracle/SubVox/Watch est plus avancé que l'état décrit ci-dessous et n'est pas encore commité au moment de cet audit.
+
 État au 2026-09-05. À lire avec `CLAUDE.md` (règles), `GAUNTLET.md` (méthode) et `PROJET.md` (historique complet).
 
 ---
