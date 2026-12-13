@@ -83,27 +83,29 @@ FORMAT DE SORTIE — raisonne d'abord en notes ULTRA-BRÈVES (style télégraphi
     }
 
     // ————— Appel API : temperature 0 + repli automatique sans le paramètre si refusé —————
-    func callAPI(_ messages: [APIMessage]) async throws -> String {
+    func callAPI(_ messages: [APIMessage], system: String? = nil) async throws -> String {
         do {
-            return try await doCall(messages, withTemperature: true)
+            return try await doCall(messages, withTemperature: true, system: system)
         } catch {
             let msg = (error as? DeductionError)?.errorDescription ?? error.localizedDescription
             if msg.range(of: "temperature", options: .caseInsensitive) != nil {
-                return try await doCall(messages, withTemperature: false)
+                return try await doCall(messages, withTemperature: false, system: system)
             }
             throw error
         }
     }
 
-    private func doCall(_ messages: [APIMessage], withTemperature: Bool) async throws -> String {
+    private func doCall(_ messages: [APIMessage], withTemperature: Bool, system: String?) async throws -> String {
         var body: [String: Any] = [
             "model": "claude-sonnet-5",
             "max_tokens": 8000, // couvre aussi le raisonnement interne (voir constat au banc 2026-08-12)
             "messages": messages.map { ["role": $0.role, "content": $0.content] },
         ]
+        if let system { body["system"] = system }
         if withTemperature { body["temperature"] = 0 } // sortie stable et reproductible
 
         var req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
+        if system != nil { req.timeoutInterval = 90 }
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.setValue(keyProvider(), forHTTPHeaderField: "x-api-key")

@@ -7,7 +7,7 @@ Demande de Jérémie : retrouver le GitHub, auditer le projet et préparer la po
 - Dépôt vérifié : <https://github.com/hologramblues/TRIDENT-APP>, public, branche `main`.
 - Dossier de travail : `/Users/jeremiegalan/Desktop/TRIDENT APP/TRIDENT-APP`.
 - Au début de l'audit, `HEAD`, `origin/main` et `main` sur GitHub pointaient tous vers **`574c8c90690dbca4882e7b09ab3825a85f2d99b7`**. Sujet : « HANDOFF.md : état du projet, architecture, phases restantes de l'Oracle et leçons acquises ».
-- **Le travail récent Oracle/SubVox/Watch/préparation est encore local, non commité.** Un clone de GitHub ne suffit pas pour le retrouver. Continuer dans ce dossier ou transférer explicitement ces fichiers avant de changer de machine.
+- **Mise à jour après l'audit : Jérémie a demandé de publier tous les ajouts Oracle/SubVox/Watch/préparation.** Ils sont désormais versionnés avec leurs dépendances, tests et documents. Un clone de `main` contenant cette mise à jour permet de reprendre le développement sans récupérer des sources supplémentaires sur le Mac. La publication sauvegarde l'état audité ; les bugs et validations matérielles en attente restent décrits dans l'audit.
 - L'audit ne modifie aucun comportement de l'app. Ses constats et limites sont dans [AUDIT_2026-12-13.md](AUDIT_2026-12-13.md). L'ancien [HANDOFF.md](HANDOFF.md) décrit septembre et reste une archive.
 
 ## Lire avant toute intervention
@@ -34,13 +34,13 @@ Règles permanentes :
 
 **Validation ≠ apprentissage automatique** : le journal conserve des tours et leurs validations. Aucun entraînement automatique, base centrale ou boucle d'apprentissage déployée n'a été démontré. Ne pas présenter le simple enregistrement comme une amélioration automatique du modèle.
 
-## Architecture actuelle : publié et local
+## Architecture du code sauvegardé
 
 | Partie | Réalité du code au moment de l'audit |
 |---|---|
 | `index.html` | Trident web autonome, appel Anthropic direct, journal, Notes, modes URL ; publié dans le commit de départ |
-| `enigma-remote.html` | Hub autonome ; version locale plus récente que GitHub, avec génération Oracle et réception de texte libre |
-| `ios/Trident` | SwiftUI, Notes natif, WKWebView persistante, Keychain, PeekSmith ; ajouts locaux importants |
+| `enigma-remote.html` | Hub autonome, avec génération Oracle et réception de texte libre, inclus dans la publication de reprise |
+| `ios/Trident` | SwiftUI, Notes natif, WKWebView persistante, Keychain, PeekSmith ; ajouts Oracle et préparation inclus dans la publication de reprise |
 | `ios/project.yml` | Source XcodeGen ; cible iPhone iOS 16+, nouvelle cible Watch watchOS 9+ embarquée |
 | `api/deduire.js` | Backend Vercel avec `APP_TOKEN` et clé serveur ; aucun déploiement effectif vérifié pendant l'audit |
 | `tools/bench.py` | Banc API Trident ; ses scores historiques ne sont pas une mesure de cette session |
@@ -78,9 +78,9 @@ Déjà présent localement :
 
 À ne pas annoncer comme livré : répertoire de codes original/éditable, partition codée complète, évaluation A/B aveugle contre un reading Barnum, niveaux glance/standard/script et filtres, modèles de billets, sélecteur tarot imposé, connecteur Pluma/Bridge. Les sources `loracle-v4.jsx` et `oracle-gauntlet-prompt.md` ne sont pas présentes dans le dossier audité.
 
-## Travail local à préserver
+## Inventaire des ajouts sauvegardés
 
-État initial avant les documents de cet audit : **10 fichiers suivis modifiés et 11 entrées non suivies** (l'une étant un dossier).
+État initial avant les documents de cet audit : **10 fichiers suivis modifiés et 11 entrées non suivies** (l'une étant un dossier). Ces fichiers sont maintenant tous versionnés ; les listes ci-dessous gardent la trace de leur statut initial.
 
 Fichiers suivis modifiés :
 
@@ -113,7 +113,7 @@ tools/oracle_input_test.cjs
 tools/preparation_navigation_test.cjs
 ```
 
-Ne pas faire de reset, nettoyage, remplacement par GitHub ou `git add -A`. Avant de publier ces évolutions, les examiner comme un ensemble cohérent : le code suivi modifié dépend des fichiers Swift non suivis. Une publication partielle serait trompeuse ou non compilable. Les documents de l'audit peuvent être publiés séparément sans publier ces fonctionnalités.
+Le commit de sauvegarde inclut cet ensemble cohérent : les modifications Swift et leurs nouveaux modèles, vues, services, cible Watch et tests sont publiés ensemble. Les fichiers générés par XcodeGen, les builds, les dumps de banc et les secrets restent hors versionnement. Pour une nouvelle session, préserver toute modification locale éventuelle avant un reset, nettoyage ou changement de branche ; ne pas supposer que le dossier est encore dans son état initial.
 
 ## Première séquence conseillée à 6.3
 

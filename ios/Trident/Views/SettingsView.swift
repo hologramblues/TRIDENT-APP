@@ -51,7 +51,7 @@ struct SettingsView: View {
                         .padding(.top, 16)
 
                     // ————— Accès au hub (REMOTE HUB, webview) —————
-                    Button { app.screen = .hub } label: {
+                    Button { app.screen = .preparation } label: {
                         Text("HUB")
                             .font(Theme.mono(13))
                             .tracking(4)

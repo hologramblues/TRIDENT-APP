@@ -59,5 +59,8 @@ check("router : w seul → déduction directe",
 check("router : mode=notes", URLRouter.route(url: url("trident://x?mode=notes"), hasKey: true) == .notes)
 check("router : sans URL → saisie", URLRouter.route(url: nil, hasKey: true) == .input)
 
+check("oracle sans clé : texte intact", URLRouter.route(url: url("trident://oracle?source=subvox&text=%C3%A9t%C3%A9%20%26%20A%2BB%2C%20oui"), hasKey: false) == .oracle(text: "été & A+B, oui", source: "subvox"))
+check("oracle vide", URLRouter.route(url: url("trident://oracle?text=%20"), hasKey: true) == .input)
+check("oracle trop long", URLRouter.route(url: url("trident://oracle?text=" + String(repeating: "a", count: 12001)), hasKey: true) == .input)
 print(failures == 0 ? "\nTOUT EST OK" : "\n\(failures) ÉCHEC(S)")
 exit(failures == 0 ? 0 : 1)

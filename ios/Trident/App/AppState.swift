@@ -1,13 +1,18 @@
 import SwiftUI
 import Combine
 
-enum Screen: Equatable { case lock, hub, settings, input, loading, cycle, notes }
+enum Screen: Equatable { case lock, preparation, hub, oracleStage, settings, input, loading, cycle, notes }
 
 /// État global de l'app — équivalent des variables globales + show(id) de la webapp.
 /// Toute la chorégraphie des écrans (déduction, cycle, mode Notes, réglages) vit ici ;
 /// les vues ne font qu'afficher et renvoyer les gestes.
 @MainActor
 final class AppState: ObservableObject {
+    @Published var preparationTab = 0
+    @Published var preparationPath: [PreparationRoutine] = []
+    @Published var hubRequest: [String: String]?
+    @Published var hubNavigationError = false
+    @Published var oracleInputs: [[String: String]] = []
     @Published var screen: Screen = .input
     @Published var result: DeductionResult?
     @Published var idx = 0
@@ -33,6 +38,7 @@ final class AppState: ObservableObject {
     @Published var noteText = ""
     @Published var apiKeyField = ""
 
+    private let oracleRemote = OracleRemoteService.shared
     let journal = JournalStore()
     private(set) var currentTs: Int64? // entrée de journal de la déduction en cours
     private lazy var service = DeductionService(keyProvider: { KeychainStore.getKey() })
@@ -52,6 +58,10 @@ final class AppState: ObservableObject {
     // ————— Boot / URL scheme (reproduit boot() de la webapp) —————
     func boot(url: URL?) {
         switch URLRouter.route(url: url, hasKey: !KeychainStore.getKey().isEmpty) {
+        case .oracle(let text, let source):
+            oracleInputs.append(["id": UUID().uuidString, "text": text, "source": source])
+            _ = HubStore.shared.webView(app: self)
+            screen = .oracleStage
         case .settings:
             apiKeyField = ""
             screen = .settings
@@ -72,10 +82,24 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Ouvre une routine après préparation du document local, sans afficher l'ancien écran.
+    func openHub(_ destination: String) {
+        let token = UUID().uuidString
+        hubNavigationError = false
+        hubRequest = ["token": token, "target": destination,
+                      "oracleStyle": UserDefaults.standard.string(forKey: "tr_or_style") ?? "intuition nue"]
+        _ = HubStore.shared.webView(app: self)
+        screen = .hub
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if self.hubRequest?["token"] == token { self.hubNavigationError = true }
+        }
+    }
+
     /// Déverrouillage du faux écran de code. Retourne false si le code est inconnu
     /// (la vue secoue les points, comme un vrai iPhone).
     func unlock(_ code: String) -> Bool {
-        if code == lockCodeHub { screen = .hub; return true }
+        if code == lockCodeHub { screen = .preparation; return true }
         if code == lockCodeNotes { screen = .notes; return true }
         return false
     }
